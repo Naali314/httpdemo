@@ -1,4 +1,4 @@
-package com.example.httpdemo.model.book;
+package com.example.httpdemo.book;
 
 import org.springframework.data.repository.CrudRepository;
 

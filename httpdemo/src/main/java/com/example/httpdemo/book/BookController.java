@@ -1,4 +1,4 @@
-package com.example.httpdemo.model.book;
+package com.example.httpdemo.book;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;

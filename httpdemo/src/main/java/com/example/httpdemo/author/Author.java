@@ -1,4 +1,4 @@
-package com.example.httpdemo.model.author;
+package com.example.httpdemo.author;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

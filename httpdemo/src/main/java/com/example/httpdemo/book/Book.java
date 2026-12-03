@@ -1,6 +1,6 @@
-package com.example.httpdemo.model.book;
+package com.example.httpdemo.book;
 
-import com.example.httpdemo.model.author.Author;
+import com.example.httpdemo.author.Author;
 import jakarta.persistence.*;
 
 @Entity

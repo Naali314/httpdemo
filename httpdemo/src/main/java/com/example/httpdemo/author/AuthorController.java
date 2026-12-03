@@ -1,4 +1,4 @@
-package com.example.httpdemo.model.author;
+package com.example.httpdemo.author;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
