@@ -1,8 +1,9 @@
 package com.example.httpdemo.author;
 
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-public interface AuthorRepository extends CrudRepository<Author, Integer>
+public interface AuthorRepository extends JpaRepository<Author, Integer>, JpaSpecificationExecutor<Author>
 {
     // (Crud-)Repositories liefern automatisch die Standardmethoden für
     // C - Create / Erstellung

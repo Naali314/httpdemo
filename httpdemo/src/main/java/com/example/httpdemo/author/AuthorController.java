@@ -1,17 +1,30 @@
 package com.example.httpdemo.author;
 
+import com.example.httpdemo.MainService;
+import jakarta.validation.constraints.Min;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
+@Validated
 @RestController
 @RequestMapping(path = "/author")
 public class AuthorController
 {
+    @Autowired
+    private MainService mainService;
+
     @Autowired
     private AuthorRepository authorRepository;
 
@@ -35,12 +48,30 @@ public class AuthorController
     }
 
     @GetMapping
-    public ResponseEntity<Iterable<Author>> getAllAuthors()
+    public ResponseEntity<?> getAuthors(@RequestParam
+                                        @Min(value = 0, message = "Parameter 'page' is too small")
+                                        int page,                                                   // Nummer der zu ladenden Seite (0 ist die erste Seite)
+                                        @RequestParam
+                                        @Min(value = 1, message = "Parameter 'size' is too small")
+                                        int size,                                                   // Gewünschte Größe der Seite
+                                        @RequestParam
+                                        String sortProperty,                                        // Feld nach dem sortiert werden soll
+                                        @RequestParam(defaultValue = "asc")
+                                        String sortDirection,                                       // Sortierrichtung: asc -> aufsteigend, desc -> absteigend
+                                        @RequestParam(required = false)
+                                        String name                                                 // Filterung nach Namen
+    )
     {
         // GET steht für Lese-Zugriffe
-        // Beispiel: GET http://localhost:8080/author
-        Iterable<Author> allAuthors = authorRepository.findAll();   // hole alle Entitäten (man kann ggf. filtern, sortieren, Paging nutzen etc.)
-        return ResponseEntity.ok().body(allAuthors);                // gib alles gefundene mit 200 OK zurück
+        // Beispiel: GET http://localhost:8080/author?page=1&size=5&sortProperty=name&sortDirection=desc&name=Max
+        List<Sort.Order> sortOrders = new ArrayList<>();
+        final Sort.Direction determinedSortDirection = mainService.getSortDirection(sortDirection);
+        sortOrders.add(new Sort.Order(determinedSortDirection, sortProperty));
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by(sortOrders));
+        Page<Author> authors = authorRepository.findAll(mainService.hasNameLike(name), pageable);      // hole alle passenden sortierten Entitäten
+
+        return ResponseEntity.ok().body(authors);                       // gib alles gefundene mit 200 OK zurück
     }
 
     @GetMapping(path = "/{id}")
@@ -72,7 +103,7 @@ public class AuthorController
         {
             return ResponseEntity.notFound().build();   // ansonsten 404 NOT FOUND
         }                                               // man kann die Resource einfach erstellen, wenn sie noch nicht existiert
-                                                        // und man dafür sorgen kann, dass sie an der gegebenen URL zu finden sein wird (siehe POST)
+        // und man dafür sorgen kann, dass sie an der gegebenen URL zu finden sein wird (siehe POST)
     }
 
     @DeleteMapping(path = "/{id}")
