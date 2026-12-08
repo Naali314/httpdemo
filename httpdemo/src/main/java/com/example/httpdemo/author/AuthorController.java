@@ -1,6 +1,6 @@
 package com.example.httpdemo.author;
 
-import com.example.httpdemo.MainService;
+import com.example.httpdemo.service.MainService;
 import jakarta.validation.constraints.Min;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -10,51 +10,36 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Validated
 @RestController
-@RequestMapping(path = "/author")
+@RequestMapping(path = "/authors")
 public class AuthorController
 {
     @Autowired
     private MainService mainService;
-
     @Autowired
-    private AuthorRepository authorRepository;
+    private AuthorService authorService;
 
     @PostMapping
     public ResponseEntity<Void> createAuthor(@RequestBody Author author)
     {
         // POST steht für die Erstellung von Entitäten
         // Beispiel: POST http://localhost:8080/author
-        authorRepository.save(author);                      // speichere die Resource, die im Request-Body angegeben ist
-        URI location = getLocation(author);                 // hole die URL, unter der die Resource dann gefunden werden kann
-        return ResponseEntity.created(location).build();    // Gib den Status 201 CREATED zurück
-    }
-
-    private URI getLocation(Author author)
-    {
-        return ServletUriComponentsBuilder
-                .fromCurrentRequest()
-                .path("/{id}")
-                .buildAndExpand(author.getId())
-                .toUri();
+        return ResponseEntity.created(authorService.createAuthor(author)).build();  // Gib den Status 201 CREATED zurück
     }
 
     @GetMapping
-    public ResponseEntity<?> getAuthors(@RequestParam
+    public ResponseEntity<?> getAuthors(@RequestParam(defaultValue = "0")
                                         @Min(value = 0, message = "Parameter 'page' is too small")
                                         int page,                                                   // Nummer der zu ladenden Seite (0 ist die erste Seite)
-                                        @RequestParam
+                                        @RequestParam(defaultValue = "10")
                                         @Min(value = 1, message = "Parameter 'size' is too small")
                                         int size,                                                   // Gewünschte Größe der Seite
-                                        @RequestParam
+                                        @RequestParam(defaultValue = "id")
                                         String sortProperty,                                        // Feld nach dem sortiert werden soll
                                         @RequestParam(defaultValue = "asc")
                                         String sortDirection,                                       // Sortierrichtung: asc -> aufsteigend, desc -> absteigend
@@ -65,11 +50,11 @@ public class AuthorController
         // GET steht für Lese-Zugriffe
         // Beispiel: GET http://localhost:8080/author?page=1&size=5&sortProperty=name&sortDirection=desc&name=Max
         List<Sort.Order> sortOrders = new ArrayList<>();
-        final Sort.Direction determinedSortDirection = mainService.getSortDirection(sortDirection);
+        final Sort.Direction determinedSortDirection = mainService.getSortDirectionOrDefaultAsc(sortDirection);
         sortOrders.add(new Sort.Order(determinedSortDirection, sortProperty));
-
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortOrders));
-        Page<Author> authors = authorRepository.findAll(mainService.hasNameLike(name), pageable);      // hole alle passenden sortierten Entitäten
+
+        Page<Author> authors = authorService.findAuthors(name, pageable);      // hole alle passenden sortierten Entitäten
 
         return ResponseEntity.ok().body(authors);                       // gib alles gefundene mit 200 OK zurück
     }
@@ -77,33 +62,23 @@ public class AuthorController
     @GetMapping(path = "/{id}")
     public ResponseEntity<Author> getAuthorById(@PathVariable Integer id)
     {
-        // GET kann zusammen mit einem Parameter verwendet werden, um eine spezifische Resource abzufragen
+        // GET kann zusammen mit einem Parameter verwendet werden, um eine spezifische Ressource abzufragen
         // Beispiel: GET http://localhost:8080/author/1
-        Optional<Author> author = authorRepository.findById(id);    // suche nur die Resource mit der gegebenen ID
-        return author.map(value -> ResponseEntity.ok().body(value)) // gib sie mit 200 OK zurück
-                .orElse(ResponseEntity.notFound().build());         // oder wenn sie nicht existiert, 404 NOT FOUND
+        return ResponseEntity.ok().body(authorService.getAuthorById(id));   // suche nur die Ressource mit der gegebenen ID
     }
 
     @PutMapping(path = "/{id}")
-    public ResponseEntity<Void> replaceAuthor(@RequestBody Author newAuthor, @PathVariable Integer id)
+    public ResponseEntity<Void> updateAuthor(@PathVariable Integer id, @RequestBody AuthorDTO updateDTO)
     {
         // PUT steht für Updates. Das Prinzip besagt meist:
-        // Ich kenne diese Resource mit der gegebenen ID. Aktualisiere sie mit der kompletten Resource, die ich im Request-Body angebe
-        // Dies überschreibt (normalerweise) die bisherige Resource komplett.
+        // Ich kenne diese Ressource mit der gegebenen ID. Aktualisiere sie mit der kompletten Ressource, die ich im Request-Body angebe
+        // Dies überschreibt (normalerweise) die bisherige Ressource komplett.
         // Beispiel: PUT  http://localhost:8080/author/1
-        Optional<Author> authorOpt = authorRepository.findById(id); // finde die Resource hinter der gegebenen ID
-        if (authorOpt.isPresent())
-        {
-            Author author = authorOpt.get();
-            author.setName(newAuthor.getName());        // aktualisiere alle Attribute der gefundenen Resource mit der im Request-Body
-            authorRepository.save(author);              // Speichere die aktualisierte Resource
-            return ResponseEntity.noContent().build();  // Gib 204 NO CONTENT zurück ("alles klar, es gibt nichts zu erzählen")
-        }                                               // man kann die Resource nochmal an den Aufrufer zurückgeben, wenn es sinnvoll ist.
-        else
-        {
-            return ResponseEntity.notFound().build();   // ansonsten 404 NOT FOUND
-        }                                               // man kann die Resource einfach erstellen, wenn sie noch nicht existiert
-        // und man dafür sorgen kann, dass sie an der gegebenen URL zu finden sein wird (siehe POST)
+        authorService.updateAuthor(id, updateDTO);  // Aktualisiere die Ressource
+        return ResponseEntity.noContent().build();  // Gib 204 NO CONTENT zurück ("alles klar, es gibt sonst nichts zu berichten")
+        // man könnte die Ressource nochmal an den Aufrufer zurückgeben, wenn es sinnvoll ist.
+        // man kann die Ressource auch einfach erstellen, wenn sie noch nicht existiert und man dafür sorgen kann,
+        // dass sie an der gegebenen URL zu finden sein wird (siehe POST)
     }
 
     @DeleteMapping(path = "/{id}")
@@ -111,15 +86,7 @@ public class AuthorController
     {
         // DELETE steht für Löschung.
         // Beispiel: DELETE  http://localhost:8080/author/1
-        Optional<Author> authorOpt = authorRepository.findById(id); // finden
-        if (authorOpt.isPresent())
-        {
-            authorRepository.delete(authorOpt.get());               // löschen
-            return ResponseEntity.noContent().build();              // 204 NO CONTENT ist üblich
-        }
-        else
-        {
-            return ResponseEntity.notFound().build();               // bzw. 404 NOT FOUND
-        }
+        authorService.deleteAuthor(id);             // löschen
+        return ResponseEntity.noContent().build();  // 204 NO CONTENT ist üblich
     }
 }

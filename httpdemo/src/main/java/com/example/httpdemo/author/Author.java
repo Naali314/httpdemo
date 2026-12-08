@@ -33,4 +33,10 @@ public class Author
     {
         this.name = name;
     }
+
+    public Author update(AuthorDTO authorDTO)
+    {
+        this.name = authorDTO.name();
+        return this;
+    }
 }
