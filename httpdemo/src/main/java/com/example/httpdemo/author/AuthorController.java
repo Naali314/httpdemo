@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.springframework.http.MediaType.TEXT_HTML_VALUE;
+
 @Validated
 @RestController
 @RequestMapping(path = "/authors")
@@ -54,9 +56,9 @@ public class AuthorController
         sortOrders.add(new Sort.Order(determinedSortDirection, sortProperty));
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortOrders));
 
-        Page<Author> authors = authorService.findAuthors(name, pageable);      // hole alle passenden sortierten Entitäten
+        Page<Author> authors = authorService.findAuthors(name, pageable);       // hole alle passenden sortierten Entitäten
 
-        return ResponseEntity.ok().body(authors);                       // gib alles gefundene mit 200 OK zurück
+        return ResponseEntity.ok().body(authors);                               // gib alles gefundene mit 200 OK zurück
     }
 
     @GetMapping(path = "/{id}")
@@ -65,6 +67,13 @@ public class AuthorController
         // GET kann zusammen mit einem Parameter verwendet werden, um eine spezifische Ressource abzufragen
         // Beispiel: GET http://localhost:8080/author/1
         return ResponseEntity.ok().body(authorService.getAuthorById(id));   // suche nur die Ressource mit der gegebenen ID
+    }
+
+    @GetMapping(path = "/{id}", produces = TEXT_HTML_VALUE)
+    public ResponseEntity<?> getAuthorByIdButItsHtml(@PathVariable Integer id)
+    {
+        // Proof of Concept: der selbe Endpunkt kann für verschiedene Repräsentationsformate anders implementiert werden
+        return ResponseEntity.ok().body("läuft");
     }
 
     @PutMapping(path = "/{id}")

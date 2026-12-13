@@ -8,9 +8,19 @@ import org.springframework.stereotype.Service;
 @Service
 public class MainService
 {
+    private boolean isDescString(String sortDirection)
+    {
+        return "desc".equalsIgnoreCase(sortDirection);
+    }
+
+    private boolean isAscString(String sortDirection)
+    {
+        return "asc".equalsIgnoreCase(sortDirection);
+    }
+
     public Sort.Direction getSortDirectionOrDefaultAsc(String sortDirection)
     {
-        if ("desc".equalsIgnoreCase(sortDirection))
+        if (isDescString(sortDirection))
         {
             return Sort.Direction.DESC;
         }
@@ -22,7 +32,7 @@ public class MainService
 
     public Sort.Direction getSortDirectionOrDefaultDesc(String sortDirection)
     {
-        if ("asc".equalsIgnoreCase(sortDirection))
+        if (isAscString(sortDirection))
         {
             return Sort.Direction.ASC;
         }
