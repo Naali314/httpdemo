@@ -12,4 +12,6 @@ public interface AuthorRepository extends JpaRepository<Author, Integer>, JpaSpe
     // D - Delete / Löschung
     // von Entitäten
     // siehe Klasse CrudRepository
+
+    boolean existsByName(String name);
 }

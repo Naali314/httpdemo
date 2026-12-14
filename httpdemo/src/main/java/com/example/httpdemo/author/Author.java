@@ -1,9 +1,6 @@
 package com.example.httpdemo.author;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 
 @Entity
 public class Author
@@ -12,6 +9,9 @@ public class Author
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(unique = true, nullable = false)
+    // man könnte es auch an der Klasse angeben und einen Namen mitgeben, solange es nur ein UK
+    // ist, finde ich das so aber besser - trotz autogeneriertem UK-Namen
     private String name;
 
     public Long getId()

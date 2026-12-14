@@ -1,5 +1,6 @@
 package com.example.httpdemo.author;
 
+import com.example.httpdemo.exception.ResourceExistsException;
 import com.example.httpdemo.service.MainService;
 import jakarta.validation.constraints.Min;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,22 +32,29 @@ public class AuthorController
     {
         // POST steht für die Erstellung von Entitäten
         // Beispiel: POST http://localhost:8080/author
+        String name = author.getName();
+        if (authorService.authorExistsWithName(name))
+        {
+            throw new ResourceExistsException(name);
+        }
         return ResponseEntity.created(authorService.createAuthor(author)).build();  // Gib den Status 201 CREATED zurück
     }
 
     @GetMapping
-    public ResponseEntity<?> getAuthors(@RequestParam(defaultValue = "0")
-                                        @Min(value = 0, message = "Parameter 'page' is too small")
-                                        int page,                                                   // Nummer der zu ladenden Seite (0 ist die erste Seite)
-                                        @RequestParam(defaultValue = "10")
-                                        @Min(value = 1, message = "Parameter 'size' is too small")
-                                        int size,                                                   // Gewünschte Größe der Seite
-                                        @RequestParam(defaultValue = "id")
-                                        String sortProperty,                                        // Feld nach dem sortiert werden soll
-                                        @RequestParam(defaultValue = "asc")
-                                        String sortDirection,                                       // Sortierrichtung: asc -> aufsteigend, desc -> absteigend
-                                        @RequestParam(required = false)
-                                        String name                                                 // Filterung nach Namen
+    public ResponseEntity<Page<Author>> getAuthors(@RequestParam(defaultValue = "0")
+                                                   @Min(value = 0, message = "Parameter 'page' is too small")
+                                                   int page,                                                   // Nummer der zu ladenden Seite (0 ist die erste Seite)
+                                                   @RequestParam(defaultValue = "10")
+                                                   @Min(value = 1, message = "Parameter 'size' is too small")
+                                                   int size,                                                   // Gewünschte Größe der Seite
+                                                   @RequestParam(defaultValue = "id")
+                                                   String sortProperty,                                        // Feld nach dem sortiert werden soll
+                                                   @RequestParam(defaultValue = "asc")
+                                                   String sortDirection,                                       // Sortierrichtung: asc -> aufsteigend, desc -> absteigend
+                                                   @RequestParam(required = false)
+                                                   String name,                                                // Filterung nach Namen
+                                                   @RequestParam(required = false)
+                                                   String id
     )
     {
         // GET steht für Lese-Zugriffe

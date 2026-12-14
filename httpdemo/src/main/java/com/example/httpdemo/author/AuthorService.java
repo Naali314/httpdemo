@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.util.Optional;
 
 @Service
 public class AuthorService
@@ -21,8 +20,7 @@ public class AuthorService
 
     public URI createAuthor(Author author)
     {
-        authorRepository.save(author);  // speichere die Resource, die im Request-Body angegeben ist
-        return getLocation(author);
+        return getLocation(authorRepository.save(author));  // speichere die Resource, die im Request-Body angegeben ist
     }
 
     private URI getLocation(Author author)
@@ -36,8 +34,13 @@ public class AuthorService
 
     public Author getAuthorById(Integer id)
     {
-        Optional<Author> author = authorRepository.findById(id);
-        return author.orElseThrow(ResourceNotFoundException::new);
+        return authorRepository.findById(id)
+                .orElseThrow(ResourceNotFoundException::new);
+    }
+
+    boolean authorExistsWithName(String name)
+    {
+        return authorRepository.existsByName(name);
     }
 
     public Page<Author> findAuthors(String name, Pageable pageable)
@@ -48,8 +51,8 @@ public class AuthorService
     public void updateAuthor(Integer id, AuthorDTO updateDTO)
     {
         Author authorToUpdate = getAuthorById(id);
-        authorToUpdate.update(updateDTO);
-        authorRepository.save(authorToUpdate);
+        Author updatedAuthor = authorToUpdate.update(updateDTO);
+        authorRepository.save(updatedAuthor);
     }
 
     public void deleteAuthor(Integer id)

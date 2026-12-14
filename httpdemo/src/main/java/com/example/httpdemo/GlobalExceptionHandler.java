@@ -1,43 +1,53 @@
 package com.example.httpdemo;
 
+import com.example.httpdemo.exception.ResourceExistsException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.data.core.PropertyReferenceException;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.ErrorResponse;
-import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@ControllerAdvice
+import static org.springframework.http.HttpStatus.*;
+
+@RestControllerAdvice
 public class GlobalExceptionHandler
 {
     // Validationsfehler (@Min, @Max, @NotBlank, @Pattern, etc.)
     @ExceptionHandler(ConstraintViolationException.class)
-    public ErrorResponse handleConstraintViolation(ConstraintViolationException ex)
+    public ProblemDetail handleConstraintViolation(ConstraintViolationException ex)
     {
         List<String> violations = new ArrayList<>();
         ex.getConstraintViolations().forEach(violation -> violations.add(violation.getMessage()));
-        return buildUnprocessableContentResponse(ex, String.join(",", violations));
+        return buildUnprocessableContentResponse(String.join(",", violations));
     }
 
     // Fehler durch falsche Benennung von Feldern in Request-Parametern
+    // bspw. Aufruf der GET Suche mit sortProperty=idd statt sortProperty=id o.ä.
     @ExceptionHandler(PropertyReferenceException.class)
-    public ErrorResponse handleConstraintViolation(PropertyReferenceException ex)
+    public ProblemDetail handlePropertyNotProperlyReferenced(PropertyReferenceException ex)
     {
-        return buildUnprocessableContentResponse(ex, ex.getMessage());
+        return buildUnprocessableContentResponse(ex.getMessage());
     }
 
-    private ErrorResponse buildUnprocessableContentResponse(Exception ex, String violations)
+    private ProblemDetail buildUnprocessableContentResponse(String violations)
     {
-        return ErrorResponse.create(ex, HttpStatus.UNPROCESSABLE_CONTENT, violations);
+        return ProblemDetail.forStatusAndDetail(UNPROCESSABLE_CONTENT, violations);
     }
 
     // Ressource nicht gefunden
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ErrorResponse handleResourceNotFound(ResourceNotFoundException ex)
+    public ProblemDetail handleResourceNotFound(ResourceNotFoundException ex)
     {
-        return ErrorResponse.create(ex, HttpStatus.NOT_FOUND, ex.getDescription());
+        return ProblemDetail.forStatusAndDetail(NOT_FOUND, ex.getDescription());
+    }
+
+    // Konflikt (Unique Keys) TODO check ob hier mehr reinspielt als nur Unique Keys (garantiert tut es das)
+    @ExceptionHandler(ResourceExistsException.class)
+    public ProblemDetail handleConflict(ResourceExistsException ex)
+    {
+        return ProblemDetail.forStatusAndDetail(CONFLICT, ex.getDescription());
     }
 }
