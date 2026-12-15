@@ -1,12 +1,11 @@
 package com.example.httpdemo.author;
 
-import com.example.httpdemo.ResourceNotFoundException;
+import com.example.httpdemo.exception.ResourceNotFoundException;
 import com.example.httpdemo.service.MainService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 
@@ -20,19 +19,10 @@ public class AuthorService
 
     public URI createAuthor(Author author)
     {
-        return getLocation(authorRepository.save(author));  // speichere die Resource, die im Request-Body angegeben ist
+        return mainService.getLocation(authorRepository.save(author));  // speichere die Resource, die im Request-Body angegeben ist
     }
 
-    private URI getLocation(Author author)
-    {
-        return ServletUriComponentsBuilder
-                .fromCurrentRequest()
-                .path("/{id}")
-                .buildAndExpand(author.getId())
-                .toUri();
-    }
-
-    public Author getAuthorById(Integer id)
+    public Author findAuthorById(Integer id)
     {
         return authorRepository.findById(id)
                 .orElseThrow(ResourceNotFoundException::new);
@@ -48,16 +38,16 @@ public class AuthorService
         return authorRepository.findAll(mainService.hasNameLike(name), pageable);
     }
 
-    public void updateAuthor(Integer id, AuthorDTO updateDTO)
+    public void updateAuthor(Integer id, Author authorDTO)
     {
-        Author authorToUpdate = getAuthorById(id);
-        Author updatedAuthor = authorToUpdate.update(updateDTO);
+        Author authorToUpdate = findAuthorById(id);
+        Author updatedAuthor = authorToUpdate.update(authorDTO);
         authorRepository.save(updatedAuthor);
     }
 
     public void deleteAuthor(Integer id)
     {
-        Author authorToDelete = getAuthorById(id);
+        Author authorToDelete = findAuthorById(id);
         authorRepository.delete(authorToDelete);
     }
 }

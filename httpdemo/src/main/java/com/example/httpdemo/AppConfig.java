@@ -1,15 +1,17 @@
 package com.example.httpdemo;
 
+import jakarta.servlet.Filter;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 import org.springframework.http.MediaType;
 import org.springframework.web.filter.ShallowEtagHeaderFilter;
 import org.springframework.web.servlet.config.annotation.ContentNegotiationConfigurer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-import jakarta.servlet.Filter;
 
 @Configuration
+@EnableJpaAuditing  // mötig für @CreatedDate und @LastModifiedDate
 public class AppConfig implements WebMvcConfigurer
 {
     @Override
@@ -28,7 +30,8 @@ public class AppConfig implements WebMvcConfigurer
     // um dem Server mitzuteilen, welche Repräsentation(en) man zuletzt in der Hand hatte und er daher nicht senden braucht.
     // verursacht beim Match eine 304 (Not Modified) und die Repräsentation wird nicht mitgesendet
     @Bean
-    public FilterRegistrationBean<Filter> shallowEtagHeaderFilter() {
+    public FilterRegistrationBean<Filter> shallowEtagHeaderFilter()
+    {
         FilterRegistrationBean<Filter> registration = new FilterRegistrationBean<>(new ShallowEtagHeaderFilter());
         registration.addUrlPatterns("*");
         return registration;

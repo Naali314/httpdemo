@@ -1,6 +1,5 @@
-package com.example.httpdemo;
+package com.example.httpdemo.exception;
 
-import com.example.httpdemo.exception.ResourceExistsException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.ProblemDetail;

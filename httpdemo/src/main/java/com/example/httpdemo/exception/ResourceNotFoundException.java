@@ -1,4 +1,4 @@
-package com.example.httpdemo;
+package com.example.httpdemo.exception;
 
 public class ResourceNotFoundException extends RuntimeException
 {

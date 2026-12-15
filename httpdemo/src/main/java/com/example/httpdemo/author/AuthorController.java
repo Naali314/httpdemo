@@ -74,7 +74,7 @@ public class AuthorController
     {
         // GET kann zusammen mit einem Parameter verwendet werden, um eine spezifische Ressource abzufragen
         // Beispiel: GET http://localhost:8080/author/1
-        return ResponseEntity.ok().body(authorService.getAuthorById(id));   // suche nur die Ressource mit der gegebenen ID
+        return ResponseEntity.ok().body(authorService.findAuthorById(id));   // suche nur die Ressource mit der gegebenen ID
     }
 
     @GetMapping(path = "/{id}", produces = TEXT_HTML_VALUE)
@@ -85,7 +85,7 @@ public class AuthorController
     }
 
     @PutMapping(path = "/{id}")
-    public ResponseEntity<Void> updateAuthor(@PathVariable Integer id, @RequestBody AuthorDTO updateDTO)
+    public ResponseEntity<Void> updateAuthor(@PathVariable Integer id, @RequestBody Author updateDTO)
     {
         // PUT steht für Updates. Das Prinzip besagt meist:
         // Ich kenne diese Ressource mit der gegebenen ID. Aktualisiere sie mit der kompletten Ressource, die ich im Request-Body angebe

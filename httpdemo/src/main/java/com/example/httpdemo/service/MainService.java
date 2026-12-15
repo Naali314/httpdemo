@@ -1,9 +1,13 @@
 package com.example.httpdemo.service;
 
+import com.example.httpdemo.UnauditedBaseEntity;
 import com.example.httpdemo.author.Author;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.net.URI;
 
 @Service
 public class MainService
@@ -45,5 +49,14 @@ public class MainService
     public Specification<Author> hasNameLike(String expectedName)
     {
         return (root, query, criteriaBuilder) -> criteriaBuilder.like(root.get("name"), "%" + expectedName + "%");
+    }
+
+    public URI getLocation(UnauditedBaseEntity entity)
+    {
+        return ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(entity.getId())
+                .toUri();
     }
 }
