@@ -15,3 +15,10 @@ public interface AuthorRepository extends JpaRepository<Author, Integer>, JpaSpe
 
     boolean existsByName(String name);
 }
+
+/*
+    Notiz an mich: in JDBC könnte man Statements wie folgt parametrisiert aufbauen:
+    "SELECT * FROM entity WHERE name LIKE '" + someParam + "'"
+    Und das ist böse! der vom Nutzer eingehende Parameter könnte zur SQL Injection ausgenutzt werden, weil der Param
+    1 zu 1 in die Query eingebaut wird, inklusive Formatierung
+ */
