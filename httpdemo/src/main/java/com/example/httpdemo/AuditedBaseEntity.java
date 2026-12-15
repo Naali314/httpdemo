@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener.class)  // mötig für @CreatedDate und @LastModifiedDate
-public class AuditedBaseEntity extends UnauditedBaseEntity
+public abstract class AuditedBaseEntity extends UnauditedBaseEntity
 {
     @CreatedDate
     @Column(name = "created_at", updatable = false)

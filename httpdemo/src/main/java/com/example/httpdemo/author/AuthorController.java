@@ -8,6 +8,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.Link;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +17,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 import static org.springframework.http.MediaType.TEXT_HTML_VALUE;
 
 @Validated
@@ -41,6 +45,7 @@ public class AuthorController
     }
 
     @GetMapping
+    // Note: ResponseEntity für GET Requests ist oft unnötig, ich find aber das Streamlining besser ("überall" statt "hier und da nicht")
     public ResponseEntity<Page<Author>> getAuthors(@RequestParam(defaultValue = "0")
                                                    @Min(value = 0, message = "Parameter 'page' is too small")
                                                    int page,                                                   // Nummer der zu ladenden Seite (0 ist die erste Seite)
@@ -70,11 +75,14 @@ public class AuthorController
     }
 
     @GetMapping(path = "/{id}")
-    public ResponseEntity<Author> getAuthorById(@PathVariable Integer id)
+    public ResponseEntity<EntityModel<Author>> getAuthorById(@PathVariable Integer id)
     {
         // GET kann zusammen mit einem Parameter verwendet werden, um eine spezifische Ressource abzufragen
         // Beispiel: GET http://localhost:8080/author/1
-        return ResponseEntity.ok().body(authorService.findAuthorById(id));   // suche nur die Ressource mit der gegebenen ID
+        Link selfLink = linkTo(methodOn(AuthorController.class).getAuthorById(id)).withSelfRel();   // einfacher HATEOAS Link auf sich selbst
+        EntityModel<Author> model = EntityModel.of(authorService.findAuthorById(id),
+                selfLink);
+        return ResponseEntity.ok().body(model);   // suche nur die Ressource mit der gegebenen ID
     }
 
     @GetMapping(path = "/{id}", produces = TEXT_HTML_VALUE)
