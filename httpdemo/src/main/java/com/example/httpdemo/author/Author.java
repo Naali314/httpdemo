@@ -1,8 +1,12 @@
 package com.example.httpdemo.author;
 
 import com.example.httpdemo.AuditedBaseEntity;
+import com.example.httpdemo.book.Book;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.OneToMany;
+
+import java.util.List;
 
 @Entity
 public class Author extends AuditedBaseEntity
@@ -12,6 +16,9 @@ public class Author extends AuditedBaseEntity
     // ist, finde ich das so aber besser - trotz autogeneriertem UK-Namen
     private String name;
 
+    @OneToMany(mappedBy = "author")
+    private List<Book> books;
+
     public String getName()
     {
         return name;
@@ -20,6 +27,16 @@ public class Author extends AuditedBaseEntity
     public void setName(String name)
     {
         this.name = name;
+    }
+
+    public List<Book> getBooks()
+    {
+        return books;
+    }
+
+    public void setBooks(List<Book> books)
+    {
+        this.books = books;
     }
 
     public Author update(Author authorDTO)

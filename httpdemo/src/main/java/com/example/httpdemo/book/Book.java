@@ -13,7 +13,7 @@ public class Book
     private String title;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "author_id")
+    @JoinColumn(name = "author_id") /* mit der Annotation steuert man den spezifisch gewünschten Namen der entstehenden Spalte für den FK */
     private Author author;
 
     public Long getId()
