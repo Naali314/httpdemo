@@ -63,7 +63,7 @@ public class AuthorController
     )
     {
         // GET steht für Lese-Zugriffe
-        // Beispiel: GET http://localhost:8080/author?page=1&size=5&sortProperty=name&sortDirection=desc&name=Max
+        // Beispiel: GET http://localhost:8080/author?page=1&size=5&sortProperty=name&sortDirection=desc&name=Max&id=123
         List<Sort.Order> sortOrders = new ArrayList<>();
         final Sort.Direction determinedSortDirection = mainService.getSortDirectionOrDefaultAsc(sortDirection);
         sortOrders.add(new Sort.Order(determinedSortDirection, sortProperty));

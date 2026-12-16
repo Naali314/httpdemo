@@ -24,6 +24,9 @@ public interface AuthorRepository extends JpaRepository<Author, Integer>, JpaSpe
     @Query("SELECT a FROM Author a WHERE a.name LIKE %:name% and a.id > 2")
     Page<Author> findOldAuthorsWithName(String name, Pageable pageable);
 
+    @Query(value = "SELECT * FROM Author a WHERE a.name LIKE %:name% and a.id > 2", nativeQuery = true)
+    Page<Author> findOldAuthorsWithNameButNativeQuery(String name, Pageable pageable);
+
     Page<Author> findByNameInOrderByIdDesc(Collection<String> names, Pageable pageable);
 
     Page<Author> findByNameNot(String name, Pageable pageable);
@@ -49,8 +52,10 @@ public interface AuthorRepository extends JpaRepository<Author, Integer>, JpaSpe
 }
 
 /*
-    Notiz an mich: in JDBC könnte man Statements wie folgt parametrisiert aufbauen:
+    Notiz an mich: in JDBC könnte man Statements (gewöhnliche) wie folgt parametrisiert aufbauen:
     "SELECT * FROM entity WHERE name LIKE '" + someParam + "'"
     Und das ist böse! der vom Nutzer eingehende Parameter könnte zur SQL Injection ausgenutzt werden, weil der Param
     1 zu 1 in die Query eingebaut wird, inklusive Formatierung
+
+    Bei PreparedStatement ist das okay, da benutzt man eh Platzhalter für, die verhindern das Problem.
  */
