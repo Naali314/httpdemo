@@ -17,15 +17,17 @@ import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.example.httpdemo.author.AuthorController.BASE_PATH;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 import static org.springframework.http.MediaType.TEXT_HTML_VALUE;
 
 @Validated
 @RestController
-@RequestMapping(path = "/authors")
+@RequestMapping(path = BASE_PATH)
 public class AuthorController
 {
+    public static final String BASE_PATH = "/authors";
     @Autowired
     private MainService mainService;
     @Autowired
@@ -75,7 +77,7 @@ public class AuthorController
     }
 
     @GetMapping(path = "/{id}")
-    public ResponseEntity<EntityModel<Author>> getAuthorById(@PathVariable Integer id)
+    public ResponseEntity<EntityModel<Author>> getAuthorById(@PathVariable Long id)
     {
         // GET kann zusammen mit einem Parameter verwendet werden, um eine spezifische Ressource abzufragen
         // Beispiel: GET http://localhost:8080/author/1
@@ -86,14 +88,14 @@ public class AuthorController
     }
 
     @GetMapping(path = "/{id}", produces = TEXT_HTML_VALUE)
-    public ResponseEntity<?> getAuthorByIdButItsHtml(@PathVariable Integer id)
+    public ResponseEntity<?> getAuthorByIdButItsHtml(@PathVariable Long id)
     {
         // Proof of Concept: der selbe Endpunkt kann für verschiedene Repräsentationsformate anders implementiert werden
         return ResponseEntity.ok().body("läuft");
     }
 
     @PutMapping(path = "/{id}")
-    public ResponseEntity<Void> updateAuthor(@PathVariable Integer id, @RequestBody Author updateDTO)
+    public ResponseEntity<Void> updateAuthor(@PathVariable Long id, @RequestBody Author updateDTO)
     {
         // PUT steht für Updates. Das Prinzip besagt meist:
         // Ich kenne diese Ressource mit der gegebenen ID. Aktualisiere sie mit der kompletten Ressource, die ich im Request-Body angebe
@@ -107,7 +109,7 @@ public class AuthorController
     }
 
     @DeleteMapping(path = "/{id}")
-    public ResponseEntity<Void> deleteAuthor(@PathVariable Integer id)
+    public ResponseEntity<Void> deleteAuthor(@PathVariable Long id)
     {
         // DELETE steht für Löschung.
         // Beispiel: DELETE  http://localhost:8080/author/1

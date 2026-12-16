@@ -22,7 +22,7 @@ public class AuthorService
         return mainService.getLocation(authorRepository.save(author));  // speichere die Resource, die im Request-Body angegeben ist
     }
 
-    public Author findAuthorById(Integer id)
+    public Author findAuthorById(Long id)
     {
         return authorRepository.findById(id)
                 .orElseThrow(ResourceNotFoundException::new);
@@ -38,14 +38,14 @@ public class AuthorService
         return authorRepository.findAll(mainService.hasNameLike(name), pageable);
     }
 
-    public void updateAuthor(Integer id, Author authorDTO)
+    public void updateAuthor(Long id, Author authorDTO)
     {
         Author authorToUpdate = findAuthorById(id);
         Author updatedAuthor = authorToUpdate.update(authorDTO);
         authorRepository.save(updatedAuthor);
     }
 
-    public void deleteAuthor(Integer id)
+    public void deleteAuthor(Long id)
     {
         Author authorToDelete = findAuthorById(id);
         authorRepository.delete(authorToDelete);

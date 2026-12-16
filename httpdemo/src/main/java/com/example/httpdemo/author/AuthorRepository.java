@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import java.time.LocalDateTime;
 import java.util.Collection;
 
-public interface AuthorRepository extends JpaRepository<Author, Integer>, JpaSpecificationExecutor<Author>
+public interface AuthorRepository extends JpaRepository<Author, Long>, JpaSpecificationExecutor<Author>
 {
     // (Crud-)Repositories liefern automatisch die Standardmethoden für
     // C - Create / Erstellung
