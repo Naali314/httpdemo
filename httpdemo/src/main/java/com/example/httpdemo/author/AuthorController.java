@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.Link;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -41,26 +42,26 @@ public class AuthorController
     }
 
     @GetMapping(path = "/{id}")
-    public ResponseEntity<EntityModel<AuthorDTO>> getAuthorById(@PathVariable Long id)
+    @ResponseStatus(HttpStatus.OK)
+    public EntityModel<AuthorDTO> getAuthorById(@PathVariable Long id)
     {
         // GET kann zusammen mit einem Parameter verwendet werden, um eine spezifische Ressource abzufragen
         // Beispiel: GET http://localhost:8080/author/1
         Link selfLink = linkTo(methodOn(AuthorController.class).getAuthorById(id)).withSelfRel();   // einfacher HATEOAS Link auf sich selbst
-        EntityModel<AuthorDTO> model = EntityModel.of(authorService.getById(id),
-                selfLink);
-        return ResponseEntity.ok().body(model);   // suche nur die Ressource mit der gegebenen ID
+        return EntityModel.of(authorService.getById(id), selfLink);
     }
 
     @GetMapping(path = "/{id}", produces = TEXT_HTML_VALUE)
-    public ResponseEntity<?> getAuthorByIdButItsHtml(@PathVariable Long id)
+    @ResponseStatus(HttpStatus.OK)
+    public String getAuthorByIdButItsHtml(@PathVariable Long id)
     {
         // Proof of Concept: der selbe Endpunkt kann für verschiedene Repräsentationsformate anders implementiert werden
-        return ResponseEntity.ok().body("läuft");
+        return "läuft";
     }
 
     @GetMapping
-    // Note: ResponseEntity für GET Requests ist oft unnötig, ich find aber das Streamlining besser ("überall" statt "hier und da nicht")
-    public ResponseEntity<Page<AuthorDTO>> getAuthors(@RequestParam(defaultValue = "0")
+    @ResponseStatus(HttpStatus.OK)
+    public Page<AuthorDTO> getAuthors(@RequestParam(defaultValue = "0")
                                                       @Min(value = 0, message = "Parameter 'page' is too small")
                                                       int page,                                                   // Nummer der zu ladenden Seite (0 ist die erste Seite)
                                                       @RequestParam(defaultValue = "10")
@@ -83,31 +84,30 @@ public class AuthorController
         sortOrders.add(new Sort.Order(determinedSortDirection, sortProperty));
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortOrders));
 
-        Page<AuthorDTO> authors = authorService.getAll(name, pageable);      // hole alle passenden sortierten Entitäten
-
-        return ResponseEntity.ok().body(authors);                               // gib alles gefundene mit 200 OK zurück
+        return authorService.getAll(name, pageable);      // hole alle passenden sortierten Entitäten
     }
 
+    // TODO check auf Conflict beim Namen
     @PutMapping(path = "/{id}")
-    public ResponseEntity<Void> updateAuthor(@PathVariable Long id, @RequestBody AuthorDTO updateDto)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void updateAuthor(@PathVariable Long id, @RequestBody AuthorDTO updateDto)
     {
         // PUT steht für Updates. Das Prinzip besagt meist:
         // Ich kenne diese Ressource mit der gegebenen ID. Aktualisiere sie mit der kompletten Ressource, die ich im Request-Body angebe
         // Dies überschreibt (normalerweise) die bisherige Ressource komplett.
         // Beispiel: PUT  http://localhost:8080/author/1
         authorService.update(id, updateDto);        // Aktualisiere die Ressource
-        return ResponseEntity.noContent().build();  // Gib 204 NO CONTENT zurück ("alles klar, es gibt sonst nichts zu berichten")
         // man könnte die Ressource nochmal an den Aufrufer zurückgeben, wenn es sinnvoll ist.
         // man kann die Ressource auch einfach erstellen, wenn sie noch nicht existiert und man dafür sorgen kann,
         // dass sie an der gegebenen URL zu finden sein wird (siehe POST)
     }
 
     @DeleteMapping(path = "/{id}")
-    public ResponseEntity<Void> deleteAuthor(@PathVariable Long id)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteAuthor(@PathVariable Long id)
     {
         // DELETE steht für Löschung.
         // Beispiel: DELETE  http://localhost:8080/author/1
         authorService.delete(id);             // löschen
-        return ResponseEntity.noContent().build();  // 204 NO CONTENT ist üblich
     }
 }
