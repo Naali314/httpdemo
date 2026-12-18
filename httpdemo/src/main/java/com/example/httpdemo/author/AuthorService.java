@@ -1,5 +1,6 @@
 package com.example.httpdemo.author;
 
+import com.example.httpdemo.exception.ResourceExistsException;
 import com.example.httpdemo.exception.ResourceNotFoundException;
 import com.example.httpdemo.service.MainService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,42 +13,64 @@ import java.net.URI;
 @Service
 public class AuthorService
 {
+    private final static String RESOURCE_NOT_FOUND_EXCEPTION_MESSAGE = "The author with id %d could not be found.";
+    private final static String RESOURCE_EXISTS_EXCEPTION_MESSAGE = "The author with the name %s already exists.";
+
     @Autowired
-    private AuthorRepository authorRepository;
+    private AuthorMapper mapper;
     @Autowired
     private MainService mainService;
+    @Autowired
+    private AuthorRepository authorRepository;
 
-    public URI createAuthor(Author author)
+    public URI create(AuthorDTO authorDto)
     {
+        if (existsByName(authorDto.name()))
+        {
+            throw new ResourceExistsException(String.format(RESOURCE_EXISTS_EXCEPTION_MESSAGE, authorDto.name()));
+        }
+        Author author = mapper.dtoToEntity(authorDto);
         return mainService.getLocation(authorRepository.save(author));  // speichere die Resource, die im Request-Body angegeben ist
     }
 
-    public Author findAuthorById(Long id)
-    {
-        return authorRepository.findById(id)
-                .orElseThrow(ResourceNotFoundException::new);
-    }
-
-    boolean authorExistsWithName(String name)
+    boolean existsByName(String name)
     {
         return authorRepository.existsByName(name);
     }
 
-    public Page<Author> findAuthors(String name, Pageable pageable)
+    public AuthorDTO getById(Long id)
     {
-        return authorRepository.findAll(mainService.hasNameLike(name), pageable);
+        return mapper.entityToDto(findById(id));
     }
 
-    public void updateAuthor(Long id, Author authorDTO)
+    public Page<AuthorDTO> getAll(String name, Pageable pageable)
     {
-        Author authorToUpdate = findAuthorById(id);
-        Author updatedAuthor = authorToUpdate.update(authorDTO);
+        return authorRepository.findAll(mainService.hasNameLike(name), pageable)
+                .map(author -> mapper.entityToDto(author));
+    }
+
+    public Author findById(Long id)
+    {
+        return authorRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(String.format(RESOURCE_NOT_FOUND_EXCEPTION_MESSAGE, id)));
+    }
+
+    public void update(Long id, AuthorDTO authorDto)
+    {
+        Author authorToUpdate = findById(id);
+        Author updatedAuthor = mergeWithDto(authorToUpdate, authorDto);
         authorRepository.save(updatedAuthor);
     }
 
-    public void deleteAuthor(Long id)
+    private Author mergeWithDto(Author authorToUpdate, AuthorDTO authorDto)
     {
-        Author authorToDelete = findAuthorById(id);
+        authorToUpdate.setName(authorDto.name());
+        return authorToUpdate;
+    }
+
+    public void delete(Long id)
+    {
+        Author authorToDelete = findById(id);
         authorRepository.delete(authorToDelete);
     }
 }

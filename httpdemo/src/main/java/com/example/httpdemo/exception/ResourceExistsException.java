@@ -4,10 +4,10 @@ public class ResourceExistsException extends RuntimeException
 {
     private final String description;
 
-    public ResourceExistsException(String name)
+    public ResourceExistsException(String description)
     {
         super();
-        this.description = String.format("A resource with the name '%s' already exists.", name);
+        this.description = description;
     }
 
     public String getDescription()
