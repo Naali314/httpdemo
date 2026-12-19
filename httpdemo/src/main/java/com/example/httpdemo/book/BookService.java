@@ -13,7 +13,7 @@ import java.util.List;
 @Service
 public class BookService
 {
-    private final static String RESOURCE_NOT_FOUND_EXCEPTION_MESSAGE = "The book with id %d could not be found.";
+    private final static String RESOURCE_NOT_FOUND_BY_ID_EXCEPTION_MESSAGE = "The book with id %d could not be found.";
 
     @Autowired
     private BookMapper mapper;
@@ -57,7 +57,7 @@ public class BookService
     private Book findById(Long id)
     {
         return bookRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(String.format(RESOURCE_NOT_FOUND_EXCEPTION_MESSAGE, id)));
+                .orElseThrow(() -> new ResourceNotFoundException(String.format(RESOURCE_NOT_FOUND_BY_ID_EXCEPTION_MESSAGE, id)));
     }
 
     public void update(Long id, BookDTO bookDto)

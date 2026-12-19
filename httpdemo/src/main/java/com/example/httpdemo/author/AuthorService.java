@@ -13,8 +13,8 @@ import java.net.URI;
 @Service
 public class AuthorService
 {
-    private final static String RESOURCE_NOT_FOUND_EXCEPTION_MESSAGE = "The author with id %d could not be found.";
-    private final static String RESOURCE_EXISTS_EXCEPTION_MESSAGE = "The author with the name %s already exists.";
+    private final static String RESOURCE_NOT_FOUND_BY_ID_EXCEPTION_MESSAGE = "The author with id %d could not be found.";
+    private final static String RESOURCE_EXISTS_BY_NAME_EXCEPTION_MESSAGE = "The author with the name %s already exists.";
 
     @Autowired
     private AuthorMapper mapper;
@@ -27,7 +27,7 @@ public class AuthorService
     {
         if (existsByName(authorDto.name()))
         {
-            throw new ResourceExistsException(String.format(RESOURCE_EXISTS_EXCEPTION_MESSAGE, authorDto.name()));
+            throw new ResourceExistsException(String.format(RESOURCE_EXISTS_BY_NAME_EXCEPTION_MESSAGE, authorDto.name()));
         }
         Author author = mapper.dtoToEntity(authorDto);
         return mainService.getLocation(authorRepository.save(author));  // speichere die Resource, die im Request-Body angegeben ist
@@ -52,11 +52,15 @@ public class AuthorService
     public Author findById(Long id)
     {
         return authorRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(String.format(RESOURCE_NOT_FOUND_EXCEPTION_MESSAGE, id)));
+                .orElseThrow(() -> new ResourceNotFoundException(String.format(RESOURCE_NOT_FOUND_BY_ID_EXCEPTION_MESSAGE, id)));
     }
 
     public void update(Long id, AuthorDTO authorDto)
     {
+        if (existsByName(authorDto.name()))
+        {
+            throw new ResourceExistsException(String. format(RESOURCE_EXISTS_BY_NAME_EXCEPTION_MESSAGE, authorDto.name()));
+        }
         Author authorToUpdate = findById(id);
         Author updatedAuthor = mergeWithDto(authorToUpdate, authorDto);
         authorRepository.save(updatedAuthor);

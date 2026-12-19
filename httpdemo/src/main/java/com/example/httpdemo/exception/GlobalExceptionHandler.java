@@ -43,7 +43,6 @@ public class GlobalExceptionHandler
         return ProblemDetail.forStatusAndDetail(NOT_FOUND, ex.getDescription());
     }
 
-    // Konflikt (Unique Keys) TODO check ob hier mehr reinspielt als nur Unique Keys (garantiert tut es das)
     @ExceptionHandler(ResourceExistsException.class)
     public ProblemDetail handleConflict(ResourceExistsException ex)
     {
