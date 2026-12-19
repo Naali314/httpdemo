@@ -13,8 +13,8 @@ import java.net.URI;
 @Service
 public class AuthorService
 {
-    private final static String RESOURCE_NOT_FOUND_BY_ID_EXCEPTION_MESSAGE = "The author with id %d could not be found.";
-    private final static String RESOURCE_EXISTS_BY_NAME_EXCEPTION_MESSAGE = "The author with the name %s already exists.";
+    public final static String RESOURCE_NOT_FOUND_BY_ID_EXCEPTION_MESSAGE = "The author with id %d could not be found.";
+    public final static String RESOURCE_EXISTS_BY_NAME_EXCEPTION_MESSAGE = "The author with the name %s already exists.";
 
     @Autowired
     private AuthorMapper mapper;
@@ -33,9 +33,14 @@ public class AuthorService
         return mainService.getLocation(authorRepository.save(author));  // speichere die Resource, die im Request-Body angegeben ist
     }
 
-    boolean existsByName(String name)
+    private boolean existsByName(String name)
     {
         return authorRepository.existsByName(name);
+    }
+
+    public boolean existsById(Long id)
+    {
+        return authorRepository.existsById(id);
     }
 
     public AuthorDTO getById(Long id)
@@ -59,7 +64,7 @@ public class AuthorService
     {
         if (existsByName(authorDto.name()))
         {
-            throw new ResourceExistsException(String. format(RESOURCE_EXISTS_BY_NAME_EXCEPTION_MESSAGE, authorDto.name()));
+            throw new ResourceExistsException(String.format(RESOURCE_EXISTS_BY_NAME_EXCEPTION_MESSAGE, authorDto.name()));
         }
         Author authorToUpdate = findById(id);
         Author updatedAuthor = mergeWithDto(authorToUpdate, authorDto);

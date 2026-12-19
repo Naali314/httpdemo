@@ -1,6 +1,5 @@
 package com.example.httpdemo.book;
 
-import com.example.httpdemo.author.AuthorController;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -35,13 +34,6 @@ public class BookController
     public List<BookDTO> getAll()
     {
         return bookService.getAll();
-    }
-
-    @GetMapping(path = AuthorController.BASE_PATH + "/{authorId}" + BASE_PATH)
-    @ResponseStatus(HttpStatus.OK)
-    public List<BookDTO> getBooksByAuthorId(@PathVariable Long authorId)
-    {
-        return bookService.getAllByAuthorId(authorId);
     }
 
     @PutMapping(path = BASE_PATH + "/{id}")

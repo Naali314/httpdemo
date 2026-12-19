@@ -13,7 +13,7 @@ import java.util.List;
 @Service
 public class BookService
 {
-    private final static String RESOURCE_NOT_FOUND_BY_ID_EXCEPTION_MESSAGE = "The book with id %d could not be found.";
+    public final static String RESOURCE_NOT_FOUND_BY_ID_EXCEPTION_MESSAGE = "The book with id %d could not be found.";
 
     @Autowired
     private BookMapper mapper;
@@ -48,6 +48,10 @@ public class BookService
 
     public List<BookDTO> getAllByAuthorId(Long authorId)
     {
+        if (!authorService.existsById(authorId))
+        {
+            throw new ResourceNotFoundException(String.format(AuthorService.RESOURCE_NOT_FOUND_BY_ID_EXCEPTION_MESSAGE, authorId));
+        }
         return bookRepository.findByAuthorId(authorId)
                 .stream()
                 .map(book -> mapper.toDto(book))
