@@ -7,8 +7,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import static com.example.httpdemo.book.BookController.BASE_PATH;
+
 @RestController
-@RequestMapping
+@RequestMapping(path = BASE_PATH)
 public class BookController
 {
     public static final String BASE_PATH = "/books";
@@ -16,34 +18,34 @@ public class BookController
     @Autowired
     private BookService bookService;
 
-    @PostMapping(path = BASE_PATH)
+    @PostMapping
     public ResponseEntity<Void> createBook(@RequestBody BookDTO bookDto)
     {
         return ResponseEntity.created(bookService.create(bookDto)).build();
     }
 
-    @GetMapping(path = BASE_PATH + "/{id}")
+    @GetMapping(path = "/{id}")
     @ResponseStatus(HttpStatus.OK)
     public BookDTO getById(@PathVariable Long id)
     {
         return bookService.getById(id);
     }
 
-    @GetMapping(path = BASE_PATH)
+    @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public List<BookDTO> getAll()
     {
         return bookService.getAll();
     }
 
-    @PutMapping(path = BASE_PATH + "/{id}")
+    @PutMapping(path = "/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void update(@PathVariable Long id, @RequestBody BookDTO bookDto)
     {
         bookService.update(id, bookDto);
     }
 
-    @DeleteMapping(path = BASE_PATH + "/{id}")
+    @DeleteMapping(path = "/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteBook(@PathVariable Long id)
     {
