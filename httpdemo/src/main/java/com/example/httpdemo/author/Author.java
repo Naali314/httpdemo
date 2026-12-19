@@ -2,7 +2,6 @@ package com.example.httpdemo.author;
 
 import com.example.httpdemo.AuditedBaseEntity;
 import com.example.httpdemo.book.Book;
-import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -18,8 +17,8 @@ public class Author extends AuditedBaseEntity
     // ist, finde ich das so aber besser - trotz autogeneriertem UK-Namen
     private String name;
 
-    @JsonBackReference  // verhindert infinite Rekursion beim Serializen von JSON
-    @OneToMany(mappedBy = "author", cascade = CascadeType.ALL, orphanRemoval = true)    // alle Operationen auf einen Autor werden an seine Bücher propagiert
+    @OneToMany(mappedBy = "author", cascade = CascadeType.ALL, orphanRemoval = true)
+    // alle Operationen auf einen Autor werden an seine Bücher propagiert
     private List<Book> books;
 
     public String getName()
