@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.net.URI;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 @Service
 public class BookService
@@ -26,12 +27,44 @@ public class BookService
 
     public URI create(BookDTO bookDto)
     {
+        return getLocation(createBook(bookDto));
+    }
+
+    public Book createBook(BookDTO bookDto)
+    {
         Book newBook = mapper.toEntity(bookDto);
 
         Author author = authorService.findById(newBook.getAuthor().getId());
         newBook.setAuthor(author);
 
-        return mainService.getLocation(bookRepository.save(newBook));
+        return bookRepository.save(newBook);
+    }
+
+    public URI createAsynchronous(BookDTO bookDto)
+    {
+        Book book = createBook(bookDto);
+
+        CompletableFuture.runAsync(() -> {
+            // Perform non-result producing task
+            try
+            {
+                Thread.sleep(5000L);    // simulate some heavy lifting~
+                System.out.println("Task executed asynchronously");
+                book.setTitle(book.getTitle() + " with async processing");
+                bookRepository.save(book);
+            }
+            catch (InterruptedException e)
+            {
+                throw new RuntimeException(e);
+            }
+        });
+
+        return getLocation(book);   // dennoch direkt antworten und die Location der Ressource rausgeben
+    }
+
+    public URI getLocation(Book book)
+    {
+        return mainService.getLocation(book);
     }
 
     public BookDTO getById(Long id)

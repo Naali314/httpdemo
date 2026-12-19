@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 import static com.example.httpdemo.book.BookController.BASE_PATH;
 
@@ -21,7 +22,18 @@ public class BookController
     @PostMapping
     public ResponseEntity<Void> createBook(@RequestBody BookDTO bookDto)
     {
-        return ResponseEntity.created(bookService.create(bookDto)).build();
+        return ResponseEntity
+                .created(bookService.create(bookDto))
+                .build();
+    }
+
+    @PostMapping("asynchronous")
+    public ResponseEntity<CompletableFuture<BookDTO>> createBookButAsynchronous(@RequestBody BookDTO bookDto)
+    {
+        return ResponseEntity
+                .accepted()
+                .location(bookService.createAsynchronous(bookDto))
+                .build();
     }
 
     @GetMapping(path = "/{id}")
